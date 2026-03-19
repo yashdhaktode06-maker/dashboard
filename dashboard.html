@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Air Quality Dashboard</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: white;
+      text-align: center;
+    }
+
+    h1 {
+      padding: 20px;
+      font-size: 28px;
+      letter-spacing: 1px;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: repeat(2, 250px);
+      gap: 25px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .card {
+      background: #1e293b;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.5);
+      transition: 0.3s;
+    }
+
+    .card:hover {
+      transform: scale(1.05);
+    }
+
+    .title {
+      font-size: 16px;
+      opacity: 0.8;
+    }
+
+    .value {
+      font-size: 32px;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    .good { color: #22c55e; }
+    .medium { color: #facc15; }
+    .bad { color: #ef4444; }
+
+    .efficiency {
+      margin-top: 30px;
+      font-size: 22px;
+      background: #1e293b;
+      padding: 15px;
+      border-radius: 10px;
+      display: inline-block;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<h1>🌿 Air Quality Monitoring System</h1>
+
+<div class="container">
+
+  <div class="card">
+    <div class="title">Inlet CO</div>
+    <div id="v0" class="value">--</div>
+  </div>
+
+  <div class="card">
+    <div class="title">Outlet CO</div>
+    <div id="v2" class="value">--</div>
+  </div>
+
+  <div class="card">
+    <div class="title">Inlet CO₂</div>
+    <div id="v1" class="value">--</div>
+  </div>
+
+  <div class="card">
+    <div class="title">Outlet CO₂</div>
+    <div id="v3" class="value">--</div>
+  </div>
+
+</div>
+
+<div class="efficiency" id="eff">
+  Efficiency: --
+</div>
+
+<script>
+const token = "3ZLpF_Fkwi_23qF2sHXX0vNSBJOTBny_";
+
+function getColor(value){
+  if(value < 50) return "good";
+  if(value < 150) return "medium";
+  return "bad";
+}
+
+async function fetchData() {
+
+  let v0 = parseFloat(await fetch(`https://blynk.cloud/external/api/get?token=${token}&v0`).then(r => r.text()));
+  let v1 = parseFloat(await fetch(`https://blynk.cloud/external/api/get?token=${token}&v1`).then(r => r.text()));
+  let v2 = parseFloat(await fetch(`https://blynk.cloud/external/api/get?token=${token}&v2`).then(r => r.text()));
+  let v3 = parseFloat(await fetch(`https://blynk.cloud/external/api/get?token=${token}&v3`).then(r => r.text()));
+
+  updateUI("v0", v0);
+  updateUI("v1", v1);
+  updateUI("v2", v2);
+  updateUI("v3", v3);
+
+  // Efficiency calculation
+  let efficiency = ((v0 - v2) / v0) * 100;
+  document.getElementById("eff").innerText =
+    "Purification Efficiency: " + efficiency.toFixed(2) + " %";
+}
+
+function updateUI(id, value){
+  let el = document.getElementById(id);
+  el.innerText = value;
+
+  el.classList.remove("good","medium","bad");
+  el.classList.add(getColor(value));
+}
+
+// Auto refresh every 3 seconds
+setInterval(fetchData, 3000);
+
+</script>
+
+</body>
+</html>
